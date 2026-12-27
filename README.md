@@ -26,6 +26,7 @@ P12 is a desktop enclosure for a Pico-ITX board. The two rear corners of the cub
 | --- | --- |
 | Enclosure | 160 × 160 × 160 mm with both wedges in place |
 | Board | 100 × 72 mm Pico-ITX on a 118 × 124 mm open frame |
+| Reference platform | Intel Core Series 3 (Wildcat Lake) · [congatec conga-PC300](https://www.congatec.com/en/products/pico-itx/conga-pc300/) with an Intel Core 5 320. Fit and cooling still need to be tested in P12. |
 | Front | 7.6″ square touchscreen, 135.36 mm active side, camera window |
 | Audio | Two microphones spaced 104 mm apart and a 38 mm speaker with a front duct |
 | Cooling | Finned heatsink, 60 mm fan and two sets of five through-slots |

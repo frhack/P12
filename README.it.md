@@ -26,6 +26,7 @@ P12 è un case da scrivania per una scheda Pico-ITX. I due angoli posteriori del
 | --- | --- |
 | Scocca | 160 × 160 × 160 mm con i cunei in sede |
 | Scheda | Pico-ITX da 100 × 72 mm su telaio aperto con base da 118 × 124 mm |
+| Piattaforma di riferimento | Intel Core Serie 3 (Wildcat Lake) · [congatec conga-PC300](https://www.congatec.com/en/products/pico-itx/conga-pc300/) con Intel Core 5 320. Montaggio e raffreddamento da verificare nel P12. |
 | Frontale | Touch quadrato da 7,6″, area attiva di 135,36 mm per lato e predisposizione per fotocamera |
 | Audio | Due microfoni distanti 104 mm e altoparlante da 38 mm con condotto frontale |
 | Raffreddamento | Dissipatore ad alette, ventola da 60 mm e due gruppi di cinque feritoie passanti |
