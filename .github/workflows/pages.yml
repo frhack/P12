@@ -35,8 +35,8 @@ jobs:
             done
           done
           mkdir -p _site/assets
-          cp index.html design.css p12.js _site/
-          cp assets/*.webp assets/*.jpg assets/*.svg assets/*.woff2 assets/*-LICENSE.txt _site/assets/
+          cp index.html design.css p12.js model.js _site/
+          cp assets/surface.bin assets/engine.js assets/*.webp assets/*.jpg assets/*.svg assets/*.woff2 assets/*-LICENSE.txt _site/assets/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

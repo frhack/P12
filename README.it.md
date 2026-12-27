@@ -10,6 +10,14 @@ P12 è un case da scrivania per una scheda Pico-ITX. I due angoli posteriori del
 | --- | --- | --- |
 | ![Segnale](assets/segnale-0.webp) | ![Aurora](assets/aurora-15.webp) | ![Laguna](assets/laguna-30.webp) |
 
+## Il movimento dei cunei
+
+[Apri il modello 3D](https://frhack.github.io/P12/?view=3d) e trascina il cubo per ruotarlo. Seleziona un’altra inclinazione per vedere il percorso dei cunei. Puoi mettere in pausa il movimento e scorrere la sequenza. Le animazioni illustrano la disposizione dei pezzi. I fermi meccanici sono ancora in studio.
+
+[![P12 a 15° sulla scrivania](assets/room-15.webp)](https://frhack.github.io/P12/#rooms)
+
+[Mensola, scrivania e tavolino](https://frhack.github.io/P12/#rooms) mostrano la finitura Segnale alle tre inclinazioni.
+
 ## Dentro il cubo
 
 [![Esploso del P12](assets/exploded.webp)](https://frhack.github.io/P12/#inside)
@@ -29,6 +37,8 @@ Hai una scheda in mente? [Apri una discussione tecnica](https://github.com/frhac
 
 ## Il repository
 
-Qui trovi il sito di presentazione in italiano e inglese, i render e il codice del sito. I file CAD e di fabbricazione restano privati. Per l’anteprima locale basta eseguire `python3 -m http.server 8000` dalla cartella principale. GitHub Pages pubblica le modifiche a `main`.
+Qui trovi il sito di presentazione in italiano e inglese, i render e il codice del sito. Il visualizzatore usa superfici esterne semplificate, accessibili dal browser. I file CAD e di fabbricazione restano privati. Per l’anteprima locale basta eseguire `python3 -m http.server 8000` dalla cartella principale. GitHub Pages pubblica le modifiche a `main`.
 
 Il progetto e la presentazione sono condivisi per raccogliere osservazioni. I diritti sui materiali originali restano riservati. [Space Grotesk](assets/space-grotesk-LICENSE.txt) e [IBM Plex Mono](assets/ibm-plex-mono-LICENSE.txt) conservano le rispettive licenze SIL Open Font.
+
+Il visualizzatore include [Three.js e OrbitControls](assets/three-LICENSE.txt). Per le scene sono state usate texture CC0 di Poly Haven di Jenelle van Heerden, colormass e Rico Cilliers. Il dettaglio di violino è un’illustrazione generata con IA, ispirata a uno Stradivari.

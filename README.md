@@ -10,6 +10,14 @@ P12 is a desktop enclosure for a Pico-ITX board. The two rear corners of the cub
 | --- | --- | --- |
 | ![Segnale](assets/segnale-0.webp) | ![Aurora](assets/aurora-15.webp) | ![Laguna](assets/laguna-30.webp) |
 
+## Moving the wedges
+
+[Open the 3D viewer](https://frhack.github.io/P12/?lang=en&view=3d) and drag to rotate. Select another angle to see the wedges change position. You can pause and scrub through the sequence. The animation shows how the parts move. The locking mechanism is still under development.
+
+[![P12 on a desk at 15°](assets/room-15.webp)](https://frhack.github.io/P12/?lang=en#rooms)
+
+[See the Segnale finish on a shelf, a desk and a coffee table](https://frhack.github.io/P12/?lang=en#rooms).
+
 ## Inside the case
 
 [![Exploded view of P12](assets/exploded.webp)](https://frhack.github.io/P12/?lang=en#inside)
@@ -29,6 +37,8 @@ If you have a board in mind, [open an issue](https://github.com/frhack/P12/issue
 
 ## About this repository
 
-This repository publishes the presentation site in Italian and English. It contains rendered views and the website source. CAD and fabrication files remain private. To preview, serve the repository root with `python3 -m http.server 8000`. Changes to `main` deploy through GitHub Pages.
+This repository publishes the presentation site in Italian and English. It contains rendered views and the website source. The 3D viewer uses simplified exterior surfaces that are accessible to the browser. CAD and fabrication files remain private. To preview, serve the repository root with `python3 -m http.server 8000`. Changes to `main` deploy through GitHub Pages.
 
 The original design and presentation are shared for review. No reuse licence has been granted. [Space Grotesk](assets/space-grotesk-LICENSE.txt) and [IBM Plex Mono](assets/ibm-plex-mono-LICENSE.txt) retain their SIL Open Font licences.
+
+The viewer includes [Three.js and OrbitControls](assets/three-LICENSE.txt). The room studies use CC0 textures from Poly Haven by Jenelle van Heerden, colormass and Rico Cilliers. The violin image is an AI-generated illustration inspired by a Stradivari.

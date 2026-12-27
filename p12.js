@@ -17,6 +17,7 @@ const colors = [
 ]
 // Projected corners of the active display, measured from the three CAD cameras.
 const corners = {
+  flat:[[0,0],[1,0],[1,1],[0,1]],
   0:[[.11209749,.17918926],[.541255,.25271624],[.541255,.87202041],[.11209752,.7400586]],
   15:[[.19100794,.11333668],[.59355044,.17273802],[.51128757,.77115084],[.10296506,.65252393]],
   30:[[.25407469,.12367344],[.65244293,.17757303],[.49615481,.74045098],[.08655622,.62876499]]
@@ -166,8 +167,8 @@ function inspect(i,move=false){
   const left=$('.cutaway').offsetWidth*x/932-scroll.clientWidth/2+parseFloat(getComputedStyle(scroll).paddingLeft)
   scroll.scrollTo({left,behavior:move&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'})
 }
-$('.next').onclick=()=>inspect(active+1,true)
-$('.prev').onclick=()=>inspect(active-1,true)
+$('.info .next').onclick=()=>inspect(active+1,true)
+$('.info .prev').onclick=()=>inspect(active-1,true)
 const menu=$('.menu'),nav=$('#nav')
 function openNav(open){
   menu.setAttribute('aria-expanded',String(open))
@@ -213,3 +214,116 @@ const startFinish=colors.findIndex(([id])=>id.toLowerCase()===params.get('color'
 const startAngle=Number(params.get('angle'))
 if(params.get('screen')==='off')$('#toggle').click()
 if(startFinish>=0||[15,30].includes(startAngle))select(Math.max(startFinish,0),[15,30].includes(startAngle)?startAngle:0)
+
+// Registered views of the Segnale enclosure in the original room studies.
+const rooms=all('[data-room]')
+let roomIndex=0, roomRequest=0
+function roomCaption(){
+  const item=rooms[roomIndex]
+  const title=item.querySelector('span').textContent+' · '+item.dataset.room+'°'
+  $('.room-caption').textContent=title
+  $('#scene-photo').alt='P12 Segnale · '+title
+  return title
+}
+async function setRoom(index){
+  const n=(index+rooms.length)%rooms.length
+  const request=++roomRequest
+  const photo=new Image()
+  photo.src='assets/room-'+rooms[n].dataset.room+'.webp'
+  try{await photo.decode()}catch{return}
+  if(request!==roomRequest)return
+  roomIndex=n
+  $('#scene-photo').src=photo.src
+  rooms.forEach((button,j)=>press(button,j===n))
+  roomCaption()
+  if(light.open&&light.classList.contains('environment'))enlargeRoom()
+}
+function enlargeRoom(){
+  const photo=$('#scene-photo').cloneNode()
+  photo.removeAttribute('id')
+  photo.loading='eager'
+  light.classList.add('environment')
+  show(photo,roomCaption())
+}
+rooms.forEach((button,i)=>button.onclick=()=>setRoom(i))
+$('.room-photo .prev').onclick=()=>setRoom(roomIndex-1)
+$('.room-photo .next').onclick=()=>setRoom(roomIndex+1)
+$('#interior-zoom').onclick=enlargeRoom
+light.addEventListener('close',()=>light.classList.remove('environment'))
+function swipe(node){
+  let start
+  node.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true})
+  node.addEventListener('touchend',e=>{
+    if(!start||node===light&&!light.classList.contains('environment'))return
+    const dx=e.changedTouches[0].clientX-start.clientX, dy=e.changedTouches[0].clientY-start.clientY
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){
+      if(e.cancelable)e.preventDefault()
+      setRoom(roomIndex-Math.sign(dx))
+    }
+    start=null
+  },{passive:false})
+  node.addEventListener('keydown',e=>{
+    if(node===light&&!light.classList.contains('environment'))return
+    if(['ArrowRight','ArrowLeft'].includes(e.key))setRoom(roomIndex+(e.key==='ArrowRight'?1:-1))
+  })
+}
+swipe($('#rooms'));swipe(light)
+roomCaption()
+for (const code of ['it','en']) $('#'+code).addEventListener('click',roomCaption)
+
+// Only load WebGL on demand. The studio renders also serve as the fallback.
+const viewer=$('#viewer'),viewport=$('#viewport')
+let engine,loadModel,viewColor=0,viewAngle=0
+function colorInStudio(i){
+  viewColor=i
+  $('#vname').textContent=label(i)
+  all('#vcolors button').forEach((el,j)=>{
+    press(el,i===j)
+    el.title=label(j)
+    el.setAttribute('aria-label',label(j))
+  })
+  if(engine)engine.paint(colors[i])
+  else if(viewer.classList.contains('fallback'))fallback()
+}
+all('.swatch').forEach((swatch,i)=>{
+  const el=swatch.cloneNode(true)
+  el.className='vswatch'
+  el.onclick=()=>colorInStudio(i)
+  $('#vcolors').append(el)
+})
+function fallback(){
+  viewer.classList.add('fallback')
+  const im=new Image()
+  im.src=src(viewColor,viewAngle)
+  im.alt='P12 '+label(viewColor)+' · '+viewAngle+'°'
+  viewport.replaceChildren(im)
+  $('.vloading').hidden=true
+  $('#hint').textContent=text('WebGL non disponibile. Scegli una delle tre viste statiche.','WebGL unavailable. Choose one of the three still views.')
+  all('[data-pose]').forEach((el,i)=>{
+    press(el,i===viewAngle/15)
+    el.onclick=()=>{viewAngle=i*15;fallback()}
+  })
+}
+async function openStudio(angle,animate=false,color=finish){
+  viewAngle=angle
+  viewer.showModal()
+  colorInStudio(color)
+  if(viewer.classList.contains('fallback'))return
+  try{
+    if(!loadModel){
+      if(!window.WebGLRenderingContext)throw Error('WebGL')
+      loadModel=import('./model.js').then(m=>m.createStudio({viewer,viewport,draw,text,press,onLost:()=>{engine=null;fallback()}}))
+    }
+    engine=await loadModel
+    if(!viewer.open)return
+    $('.vloading').hidden=true
+    engine.open(colors[viewColor],angle/15,animate,art.hidden)
+  }catch{fallback()}
+}
+$('#open3d').onclick=()=>openStudio(tilt)
+$('.product .stage').onclick=()=>openStudio(tilt)
+all('[data-demo]').forEach(el=>el.onclick=()=>openStudio(+el.dataset.demo,true))
+$('.vclose').onclick=()=>viewer.close()
+viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()})
+viewer.addEventListener('close',()=>engine?.stop())
+if(params.get('view')==='3d')openStudio([15,30].includes(startAngle)?startAngle:0,false,Math.max(0,startFinish))
