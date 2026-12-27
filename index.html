@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P12 — Case per Pico-ITX</title>
+  <meta name="description" content="Un case da 160 mm per Pico-ITX. Due cunei ricavati dalla scocca permettono tre inclinazioni. Esplora le finiture e l’hardware del concept P12.">
+  <meta name="theme-color" content="#f6f6f3">
+  <meta property="og:title" content="P12 — Case per Pico-ITX">
+  <meta property="og:description" content="160 mm di lato, tre inclinazioni e nove finiture. Il supporto è parte del cubo.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://frhack.github.io/P12/">
+  <meta property="og:image" content="https://frhack.github.io/P12/assets/p12.jpg">
+  <meta property="og:image:alt" content="P12 Segnale · Case Pico-ITX">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="preload" href="assets/grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/segnale-0.webp" as="image">
+  <link rel="stylesheet" href="design.css">
+  <script defer src="p12.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="go" viewBox="0 0 24 24"><path d="M3 12h17M13 5l7 7-7 7"/></symbol>
+  <symbol id="power" viewBox="0 0 24 24"><path d="M12 2v10M7.4 5.5a8.6 8.6 0 1 0 9.2 0"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+  <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7A11.55 11.55 0 0 0 8.36 23.2c.58.1.79-.25.79-.56v-2.15c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.69-1.29-1.69-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.19 1.78 1.19 1.04 1.78 2.73 1.27 3.4.97.11-.75.41-1.26.74-1.55-2.58-.29-5.29-1.28-5.29-5.71 0-1.26.45-2.3 1.19-3.1-.12-.3-.52-1.47.11-3.06 0 0 .98-.31 3.18 1.19a11 11 0 0 1 5.79 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.59.24 2.76.12 3.06.74.8 1.19 1.84 1.19 3.1 0 4.44-2.72 5.41-5.31 5.7.42.36.79 1.07.79 2.16v3.16c0 .31.21.67.8.56A11.55 11.55 0 0 0 12 .7Z"/></symbol>
+</svg>
+<header>
+ <div class="wrap bar">
+  <a class="brand" href="#case" aria-label="P12"><img alt="" src="assets/mark.svg" width="32" height="32">P12</a>
+  <nav id="nav">
+    <a href="#case" data-en="Case">Il case</a>
+    <a href="#angles" data-en="Angles">Inclinazioni</a>
+    <a href="#inside" data-en="Inside">Interni</a>
+    <a href="#specs" data-en="Specifications">Specifiche</a>
+  </nav>
+  <div class="right">
+    <div class="languages" role="group" aria-label="Lingua / Language"><button lang="it" aria-pressed="true" id="it">IT</button><span>/</span><button lang="en" aria-pressed="false" id="en">EN</button></div>
+    <a class="repo" href="https://github.com/frhack/P12" aria-label="GitHub"><svg><use href="#gh"/></svg><span>GitHub</span><svg class="arrow"><use href="#out"/></svg></a>
+    <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24"><path d="M1 7h22M1 16h22"/></svg></button>
+  </div>
+ </div>
+</header>
+<main>
+<section class="hero wrap" id="case">
+ <div class="intro">
+  <div class="eyebrow"><span class="rule"></span><span data-en="Pico-ITX enclosure · Concept">Case per Pico-ITX · Concept</span></div>
+  <h1>P12</h1>
+  <p data-en="A 160 mm cube with a built-in stand. Two wedges from the case itself give the screen three viewing angles.">Un cubo di 160 mm di lato. Due cunei ricavati dalla scocca diventano il supporto per orientare lo schermo in tre posizioni.</p>
+ </div>
+ <div class="product">
+  <div class="stage">
+    <img id="front" src="assets/segnale-0.webp" width="1440" height="1354" alt="P12 Segnale" fetchpriority="high">
+    <canvas id="art" width="960" height="960" aria-hidden="true"></canvas>
+  </div>
+  <div class="controls">
+    <div class="modes" role="group" aria-label="Inclinazione / Tilt">
+      <button aria-pressed="true" data-angle="0">0°</button><button aria-pressed="false" data-angle="15">15°</button><button aria-pressed="false" data-angle="30">30°</button>
+    </div>
+    <button class="tool lit" id="toggle" aria-pressed="true" aria-label="Schermo / Screen" title="Schermo / Screen"><svg><use href="#power"/></svg></button>
+    <button class="tool" id="zoom" aria-label="Ingrandisci / Enlarge" title="Ingrandisci / Enlarge"><svg><use href="#expand"/></svg></button>
+  </div>
+ </div>
+ <div class="custom">
+   <div class="finish"><span data-en="Finish">Finitura</span><b id="name" aria-live="polite">Segnale</b></div>
+   <div id="palette" role="group" aria-label="Finiture / Finishes"></div>
+   <a class="primary" href="#inside"><span data-en="Explore the inside">Esplora gli interni</span><svg><use href="#go"/></svg></a>
+ </div>
+</section>
+<div class="stats wrap">
+ <div><small data-en="Enclosure">Scocca</small><strong>160 × 160 × 160 <em>mm</em></strong></div>
+ <div><small data-en="Motherboard">Scheda madre</small><strong>Pico-ITX</strong></div>
+ <div><small data-en="Square touchscreen">Touch quadrato</small><strong data-en="7.6″">7,6″</strong></div>
+ <div><small data-en="Power input">Alimentazione</small><strong>USB-C PD</strong></div>
+</div>
+<section class="block wrap" id="angles">
+ <div class="eyebrow"><span>01</span> <span class="rule"></span> <span data-en="Angles">Inclinazioni</span></div>
+ <div class="title">
+  <h2 data-en="The stand is part of the cube.">Il supporto è parte del cubo.</h2>
+  <p data-en="The two back corners come off and fit into a second pair of seats. The screen and electronics stay fixed to the chassis in all three positions.">I due angoli posteriori si staccano e trovano posto in una seconda sede. Lo schermo e l’elettronica restano fissati al telaio in tutte e tre le posizioni.</p>
+ </div>
+ <div class="trio">
+  <article>
+   <button class="angle-view" data-deg="0" aria-label="0°"><img loading="lazy" src="assets/segnale-0.webp" alt="P12 · 0°"><svg><use href="#expand"/></svg></button>
+   <h3>0°</h3><p data-en="Both wedges sit flush with the case. The screen is vertical.">I due cunei completano il cubo. Lo schermo è verticale.</p>
+  </article>
+  <article>
+   <button class="angle-view" data-deg="15" aria-label="15°"><img loading="lazy" src="assets/segnale-15.webp" alt="P12 · 15°"><svg><use href="#expand"/></svg></button>
+   <h3>15°</h3><p data-en="Move the smaller wedge from the back to the front, just below the screen.">Il cuneo più piccolo passa dal retro alla base del frontale e solleva lo schermo.</p>
+  </article>
+  <article>
+   <button class="angle-view" data-deg="30" aria-label="30°"><img loading="lazy" src="assets/segnale-30.webp" alt="P12 · 30°"><svg><use href="#expand"/></svg></button>
+   <h3>30°</h3><p data-en="Turn the cube over. The larger wedge attaches to the back to extend the base.">Il cubo si capovolge. Il cuneo più grande si aggancia al retro e allarga la base d’appoggio.</p>
+  </article>
+ </div>
+</section>
+<section class="interior" id="inside">
+ <div class="block wrap">
+  <div class="eyebrow"><span>02</span><span class="rule"></span><span data-en="Exploded view">Vista esplosa</span></div>
+  <div class="title"><h2 data-en="Inside the cube.">Dentro il cubo.</h2><p data-en="Select a number to inspect a component. The layout shows the space each part would occupy in the 160 mm case.">Seleziona un numero per esplorare i componenti. L’esploso mostra gli ingombri previsti nella scocca da 160 mm.</p></div>
+  <div class="scroll"><div class="cutaway">
+    <img src="assets/exploded.webp" loading="lazy" width="2796" height="1002" alt="P12 · Pico-ITX" id="cut">
+    <div id="pins"></div>
+  </div></div>
+  <div class="info">
+    <div><small id="count"></small><div class="step"><button class="tool prev" aria-label="Precedente / Previous"><svg><use href="#go"/></svg></button><button class="tool next" aria-label="Successivo / Next"><svg><use href="#go"/></svg></button></div></div>
+    <div aria-live="polite"><h3 id="part"></h3><p id="description"></p></div>
+  </div>
+ </div>
+</section>
+<section class="block wrap details" id="details">
+ <div class="eyebrow"><span>03</span><span class="rule"></span><span data-en="Details">Dettagli</span></div>
+ <div class="title">
+  <h2 data-en="Two musical staves.">Due pentagrammi.</h2>
+  <p data-en="Two sets of five slots follow the angles of the wedges, carrying the rhythm of a musical staff around the case. The openings run right through the shell.">Due serie di cinque feritoie seguono le inclinazioni dei cunei. Il disegno dei due pentagrammi prosegue sul retro. Ogni taglio attraversa la scocca.</p>
+ </div>
+ <div class="pictures">
+  <figure><button data-img="staff" aria-label="Dettaglio / Detail"><img src="assets/staff.webp" width="1160" height="1044" alt="P12" loading="lazy"><svg><use href="#expand"/></svg></button><figcaption data-en="Where the side slots meet the back">Raccordo tra fianco e retro</figcaption></figure>
+  <figure><button data-img="rear" aria-label="Retro / Rear"><img src="assets/rear.webp" width="982" height="870" alt="P12" loading="lazy"><svg><use href="#expand"/></svg></button><figcaption data-en="Rear panel and USB-C power input">Retro e ingresso USB-C</figcaption></figure>
+  <figure><button data-img="loaded" aria-label="Telaio / Chassis"><img src="assets/loaded.webp" width="982" height="870" alt="Pico-ITX" loading="lazy"><svg><use href="#expand"/></svg></button><figcaption data-en="Open frame with electronics installed">Telaio aperto con gruppo elettronico</figcaption></figure>
+ </div>
+</section>
+<section class="block wrap" id="specs">
+ <div class="eyebrow"><span>04</span><span class="rule"></span><span>Hardware</span></div>
+ <div class="specsheet">
+  <div><h2 data-en="Specifications.">Specifiche tecniche.</h2>
+  <p data-en="Design concept. Dimensions come from the CAD model. The components shown are indicative.">Concept di design. Le quote provengono dal modello CAD. I componenti illustrati sono indicativi.</p>
+  </div>
+  <dl>
+   <dt data-en="Enclosure">Scocca</dt><dd data-en="160 × 160 × 160 mm with both wedges in place">160 × 160 × 160 mm con entrambi i cunei in sede</dd>
+   <dt data-en="Motherboard">Scheda madre</dt><dd data-en="Pico-ITX, 100 × 72 mm. Open frame with a 118 × 124 mm base.">Pico-ITX da 100 × 72 mm. Telaio aperto con base da 118 × 124 mm.</dd>
+   <dt data-en="Front panel">Frontale</dt><dd data-en="7.6″ square touchscreen with a 135.36 × 135.36 mm active area. Provision for a front camera.">Touch quadrato da 7,6″ con area attiva di 135,36 × 135,36 mm. Predisposizione per fotocamera frontale.</dd>
+   <dt>Audio</dt><dd data-en="Two microphones spaced 104 mm apart. A 38 mm speaker with a dedicated front duct.">Due microfoni distanti 104 mm. Altoparlante da 38 mm con condotto frontale dedicato.</dd>
+   <dt data-en="Cooling">Raffreddamento</dt><dd data-en="Finned heatsink, 60 mm fan and through-slots in the shell.">Dissipatore ad alette, ventola da 60 mm e feritoie passanti nella scocca.</dd>
+   <dt data-en="Power">Alimentazione</dt><dd data-en="External power supply. Rear USB-C input with a separate Power Delivery board.">Alimentatore esterno. Presa USB-C posteriore con scheda Power Delivery separata.</dd>
+   <dt data-en="Wedges">Cunei</dt><dd data-en="Proposed screwless connection with two retaining studs and two magnets per wedge. 4 mm of travel.">Innesto senza viti in studio, con due perni di tenuta e due magneti per cuneo. Corsa di 4 mm.</dd>
+   <dt data-en="Balance">Equilibrio</dt><dd data-en="Estimated total mass of 2.23 kg with 120 g of ballast in the smaller wedge and 720 g in the chassis.">Massa complessiva stimata di 2,23 kg con 120 g di zavorra nel cuneo piccolo e 720 g nel telaio.</dd>
+  </dl>
+ </div>
+ <div class="status">
+  <h3 data-en="Before the first prototype">Prima del prototipo</h3>
+  <p data-en="The enclosure has been checked digitally for fit and 3D printing. The wedge locks, wiring, stability under touch, airflow and acoustics still need physical testing, particularly at 30°, where the larger wedge covers part of the rear vents.">Lo studio comprende un controllo degli ingombri in CAD e una simulazione di stampa 3D. Restano da provare sul prototipo gli innesti, i cablaggi, la stabilità al tocco, il flusso d’aria e l’acustica. A 30° il cuneo maggiore copre parte delle feritoie posteriori.</p>
+  <a href="https://github.com/frhack/P12/issues"><span data-en="Discuss the design on GitHub">Parliamone su GitHub</span><svg><use href="#out"/></svg></a>
+ </div>
+</section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#case"><img alt="" src="assets/mark.svg" width="32" height="32">P12</a><small data-en="Independent design concept">Concept di design indipendente</small><a class="up" href="#case"><span data-en="Back to top">Torna su</span><svg><use href="#go"/></svg></a></div></footer>
+<dialog id="lightbox"><div class="light"><button class="tool close" aria-label="Chiudi / Close"><svg><use href="#close"/></svg></button><div class="enlarged"></div><p></p></div></dialog>
+</body></html>

@@ -1,0 +1,34 @@
+[![P12 — 160 mm enclosure with three viewing angles](assets/p12.jpg)](https://frhack.github.io/P12/?lang=en)
+
+# P12
+
+[Explore the case](https://frhack.github.io/P12/?lang=en) · [Italiano](README.it.md) · [Discuss the design](https://github.com/frhack/P12/issues)
+
+P12 is a desktop enclosure for a Pico-ITX board. The two rear corners of the cube double as a stand. Both sit flush at 0°. Move the small wedge under the screen for 15°, or turn the case over and attach the large wedge to the rear for 30°. The electronics remain on the same frame throughout.
+
+| [Segnale · 0°](https://frhack.github.io/P12/?lang=en&screen=off) | [Aurora · 15°](https://frhack.github.io/P12/?lang=en&color=aurora&angle=15) | [Laguna · 30°](https://frhack.github.io/P12/?lang=en&color=laguna&angle=30) |
+| --- | --- | --- |
+| ![Segnale](assets/segnale-0.webp) | ![Aurora](assets/aurora-15.webp) | ![Laguna](assets/laguna-30.webp) |
+
+## Inside the case
+
+[![Exploded view of P12](assets/exploded.webp)](https://frhack.github.io/P12/?lang=en#inside)
+
+| Part | Design dimensions and proposed hardware |
+| --- | --- |
+| Enclosure | 160 × 160 × 160 mm with both wedges in place |
+| Board | 100 × 72 mm Pico-ITX on a 118 × 124 mm open frame |
+| Front | 7.6″ square touchscreen, 135.36 mm active side, camera window |
+| Audio | Two microphones spaced 104 mm apart and a 38 mm speaker with a front duct |
+| Cooling | Finned heatsink, 60 mm fan and two sets of five through-slots |
+| Power | External supply with a rear USB-C PD module |
+
+**Design concept.** These are CAD renders. The board layout is indicative. The wedge locks, wiring, stability under touch, thermal performance and acoustics need testing on a physical prototype.
+
+If you have a board in mind, [open an issue](https://github.com/frhack/P12/issues/new) with its dimensions, connector positions and cooling requirements. The most useful drawings show where the cables need to bend.
+
+## About this repository
+
+This repository publishes the presentation site in Italian and English. It contains rendered views and the website source. CAD and fabrication files remain private. To preview, serve the repository root with `python3 -m http.server 8000`. Changes to `main` deploy through GitHub Pages.
+
+The original design and presentation are shared for review. No reuse licence has been granted. [Space Grotesk](assets/space-grotesk-LICENSE.txt) and [IBM Plex Mono](assets/ibm-plex-mono-LICENSE.txt) retain their SIL Open Font licences.
