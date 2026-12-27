@@ -14,6 +14,8 @@ P12 è un case da scrivania per una scheda Pico-ITX. I due angoli posteriori del
 
 [Apri il modello 3D](https://frhack.github.io/P12/?view=3d) e trascina il cubo per ruotarlo. Seleziona un’altra inclinazione per vedere il percorso dei cunei. Puoi mettere in pausa il movimento e scorrere la sequenza. Le animazioni illustrano la disposizione dei pezzi. I fermi meccanici sono ancora in studio.
 
+Il [termostato simulato](https://frhack.github.io/P12/?view=3d&screen=thermostat) riprende i colori della scocca e dei cunei. Tocca − o + sul display oppure usa Pagina giù e Pagina su per regolare la temperatura di mezzo grado alla volta.
+
 [![P12 a 15° sulla scrivania](assets/room-15.webp)](https://frhack.github.io/P12/#rooms)
 
 [Mensola, scrivania e tavolino](https://frhack.github.io/P12/#rooms) mostrano la finitura Segnale alle tre inclinazioni.

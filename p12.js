@@ -198,8 +198,13 @@ function changeLanguage(code){
   syncLabels()
   inspect(active)
 }
-function updateAddress(){
+function updateAddress(closingViewer=false){
   const url=new URL(location.href)
+  // Loading the hero photo behind a shared 3D view must preserve its screen.
+  if(url.searchParams.get('view')==='3d'){
+    if(!closingViewer)return
+    url.searchParams.delete('view')
+  }
   const options={lang:lang==='it'?null:'en',color:finish?colors[finish][0].toLowerCase():null,angle:tilt||null,screen:art.hidden?'off':null}
   for(const [key,value] of Object.entries(options)){
     if(value===null)url.searchParams.delete(key)
@@ -304,7 +309,7 @@ function fallback(){
     el.onclick=()=>{viewAngle=i*15;fallback()}
   })
 }
-async function openStudio(angle,animate=false,color=finish){
+async function openStudio(angle,animate=false,color=finish,screen=art.hidden?'off':'graphic'){
   viewAngle=angle
   viewer.showModal()
   colorInStudio(color)
@@ -317,7 +322,7 @@ async function openStudio(angle,animate=false,color=finish){
     engine=await loadModel
     if(!viewer.open)return
     $('.vloading').hidden=true
-    engine.open(colors[viewColor],angle/15,animate,art.hidden)
+    engine.open(colors[viewColor],angle/15,animate,screen)
   }catch{fallback()}
 }
 $('#open3d').onclick=()=>openStudio(tilt)
@@ -325,5 +330,5 @@ $('.product .stage').onclick=()=>openStudio(tilt)
 all('[data-demo]').forEach(el=>el.onclick=()=>openStudio(+el.dataset.demo,true))
 $('.vclose').onclick=()=>viewer.close()
 viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()})
-viewer.addEventListener('close',()=>engine?.stop())
-if(params.get('view')==='3d')openStudio([15,30].includes(startAngle)?startAngle:0,false,Math.max(0,startFinish))
+viewer.addEventListener('close',()=>{engine?.stop();updateAddress(true)})
+if(params.get('view')==='3d')openStudio([15,30].includes(startAngle)?startAngle:0,false,Math.max(0,startFinish),params.get('screen'))

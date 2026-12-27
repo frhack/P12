@@ -55,6 +55,88 @@ async function surfaces(){
   })
 }
 
+// The dial is an interactive illustration. No sensor or heating system is connected.
+const THERMOSTAT=3, roomTemp=20, minimum=15, maximum=27
+function degrees(value,text,unit='°'){
+  return text(String(value).replace('.',','),String(value))+unit
+}
+function thermostatFace(ctx,[body,minus,plus],target,text){
+  const lightness=hex=>{
+    const {r,g,b}=new T.Color(hex)
+    return .2126*r+.7152*g+.0722*b
+  }
+  const contrast=hex=>lightness(hex)>.24?'#11151b':'#fcfbf7'
+  const ink=contrast(body)
+  const heating=target>roomTemp
+  const accent=heating?plus:minus
+  const ratio=(Math.max(lightness(body),lightness(accent))+.05)/(Math.min(lightness(body),lightness(accent))+.05)
+  const signal=ratio>2?accent:ink
+  const fill=(color,x,y,w,h)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+  function write(str,x,y,size,align='center'){
+    ctx.fillStyle=ink
+    ctx.font='700 '+size+'px Gro, sans-serif'
+    ctx.letterSpacing=(-size*.045)+'px'
+    ctx.textAlign=align
+    ctx.fillText(str,x,y)
+  }
+  ctx.save()
+  fill(body,0,0,1024,1024)
+  write(text('Soggiorno','Living room'),60,115,78,'left')
+  ctx.lineWidth=18
+  ctx.lineCap='round'
+  ctx.strokeStyle=heating?signal:ink
+  if(heating){
+    for(const x of [834,885,936]){
+      ctx.beginPath()
+      ctx.moveTo(x,122)
+      ctx.bezierCurveTo(x+31,91,x-30,75,x,43)
+      ctx.stroke()
+    }
+  }else{
+    ctx.beginPath()
+    ctx.moveTo(848,86);ctx.lineTo(944,86);ctx.stroke()
+  }
+  // 24 half-degree intervals on the scale. The indicator tracks the setpoint.
+  ctx.save()
+  ctx.translate(512,620)
+  const end=Math.PI*(1+(target-minimum)/(maximum-minimum))
+  function arc(to,color,alpha){
+    ctx.globalAlpha=alpha
+    ctx.beginPath()
+    ctx.arc(0,0,399,Math.PI,to)
+    ctx.lineWidth=48;ctx.strokeStyle=color;ctx.stroke()
+    ctx.globalAlpha=1
+  }
+  arc(2*Math.PI,ink,.15)
+  arc(end,signal,1)
+  for(let n=0;n<=24;n++){
+    ctx.save()
+    ctx.rotate(Math.PI*n/24)
+    fill(ink,-354,-4,n%4===0?36:14,8)
+    ctx.restore()
+  }
+  ctx.rotate(end)
+  ctx.beginPath();ctx.arc(399,0,39,0,Math.PI*2)
+  ctx.fillStyle=body;ctx.fill()
+  ctx.lineWidth=15;ctx.strokeStyle=ink;ctx.stroke()
+  ctx.restore()
+  write(degrees(target,text),512,595,225)
+  write(text('Ora ','Now ')+degrees(roomTemp,text,' °C'),512,732,78)
+  // Two touch zones echo the wedge profiles and their actual finish colours.
+  for(const [sign,color] of [[-1,minus],[1,plus]]){
+    ctx.save()
+    ctx.translate(512,0);ctx.scale(sign,1)
+    ctx.beginPath()
+    ctx.moveTo(6,832);ctx.lineTo(512,732);ctx.lineTo(512,1024);ctx.lineTo(6,1024)
+    ctx.fillStyle=color;ctx.fill()
+    const label=contrast(color)
+    fill(label,194,889,124,22)
+    if(sign===1)fill(label,245,838,22,124)
+    ctx.restore()
+  }
+  ctx.restore()
+}
+
 export async function createStudio({viewer,viewport,draw,text,press,onLost}){
   const $=s=>viewer.querySelector(s), all=s=>[...viewer.querySelectorAll(s)]
   const canvas=document.createElement('canvas')
@@ -118,23 +200,76 @@ export async function createStudio({viewer,viewport,draw,text,press,onLost}){
     return tex
   }
   const graphic=texture(art)
-  const screen=plane([159.39,0,80],135.36,135.36,plain(0xffffff,{map:graphic}))
-  let violin,screenId=0
+  const displaySize=135.36
+  const screen=plane([159.39,0,80],displaySize,displaySize,plain(0xffffff,{map:graphic}))
+  const dial=document.createElement('canvas')
+  dial.width=dial.height=1024
+  const thermostat=texture(dial)
+  let violin,screenId=0,finishColors,target=21.5
+  function redrawDial(){
+    thermostatFace(dial.getContext('2d'),finishColors,target,text)
+    thermostat.needsUpdate=true
+  }
+  function changeTemperature(delta){
+    target=clamp(target+delta,minimum,maximum)
+    redrawDial()
+    defaultCaption()
+    render()
+  }
   function screenMode(i){
     screenId=i
+    canvas.style.cursor=''
     if(i===1&&!violin){
-      violin=new T.TextureLoader().load('assets/violin.webp',render,undefined,()=>{violin=null;screenMode(0)})
+      violin=new T.TextureLoader().load('assets/violin.webp',render,undefined,()=>{violin=null;if(screenId===1)screenMode(0)})
       violin.colorSpace=T.SRGBColorSpace
       violin.anisotropy=graphic.anisotropy
       violin.center.set(.5,.5)
     }
-    screen.material.map=i===1?violin:graphic
+    if(i===THERMOSTAT)redrawDial()
+    screen.material.map=i===THERMOSTAT?thermostat:i===1?violin:graphic
     screen.visible=i!==2
-    all('[data-screen]').forEach((el,j)=>press(el,j===i))
-    if(!demo)arrange(position,duration[position])
+    all('[data-screen]').forEach(el=>press(el,Number(el.dataset.screen)===i))
+    if(!demo){
+      defaultCaption()
+      arrange(position,duration[position])
+    }
     render()
   }
-  all('[data-screen]').forEach((el,i)=>el.onclick=()=>screenMode(i))
+  all('[data-screen]').forEach(el=>el.onclick=()=>screenMode(Number(el.dataset.screen)))
+
+  // Convert a tap into display coordinates, including the 30° screen reversal.
+  // Ignore drags, multi-touch and views of the back of the display.
+  function buttonAt(e){
+    if(demo||screenId!==THERMOSTAT||!screen.visible)return 0
+    const box=canvas.getBoundingClientRect()
+    const x=2*(e.clientX-box.left)/box.width-1,y=1-2*(e.clientY-box.top)/box.height
+    const origin=screen.worldToLocal(camera.position.clone())
+    const point=screen.worldToLocal(new T.Vector3(x,y,0).unproject(camera))
+    if(origin.z<=0||point.z>=origin.z)return 0
+    point.lerp(origin,-point.z/(origin.z-point.z))
+    const scale=(screen.material.map.rotation===0?1:-1)*dial.width/displaySize
+    const u=point.x*scale,v=512-point.y*scale
+    if(Math.abs(u)>512||Math.abs(u)<6||v>1024||v<832-(Math.abs(u)-6)*100/506)return 0
+    return Math.sign(u)
+  }
+  let tap=null
+  canvas.addEventListener('pointerdown',e=>{
+    tap=e.isPrimary&&e.button===0?{id:e.pointerId,x:e.clientX,y:e.clientY,sign:buttonAt(e)}:null
+  })
+  canvas.addEventListener('pointermove',e=>{
+    if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>6)tap=null
+    if(e.pointerType==='mouse'&&!e.buttons)canvas.style.cursor=buttonAt(e)?'pointer':''
+  })
+  canvas.addEventListener('pointercancel',()=>{tap=null})
+  canvas.addEventListener('pointerup',e=>{
+    if(tap&&tap.id===e.pointerId&&tap.sign&&buttonAt(e)===tap.sign)changeTemperature(tap.sign*.5)
+    tap=null
+  })
+  viewer.addEventListener('keydown',e=>{
+    if(demo||!viewer.open||screenId!==THERMOSTAT||!['PageUp','PageDown'].includes(e.key))return
+    e.preventDefault()
+    changeTemperature(e.key==='PageUp'?.5:-.5)
+  })
   const lens=[[1.73,0x69717e],[1.44,0x0b0c13],[.90,0x2d3b49],[.72,0x060707],[.17,0xe7edfa]]
   lens.forEach(([radius,color],j)=>{
     const dot=mesh(new T.CircleGeometry(radius,36),plain(color))
@@ -168,6 +303,8 @@ export async function createStudio({viewer,viewport,draw,text,press,onLost}){
   port(8.7,3.1,.13,0x0a0c11)
   port(6.6,.68,.18,0x777e89)
   function paint([name,body,small,big=small]){
+    finishColors=['#'+body,'#'+small,'#'+big]
+    if(screenId===THERMOSTAT)redrawDial()
     shell.material.color.set('#'+body)
     A.material.color.set('#'+small)
     B.material.color.set('#'+big)
@@ -215,7 +352,9 @@ export async function createStudio({viewer,viewport,draw,text,press,onLost}){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const hint=$('#hint')
   function caption(value){if(hint.textContent!==value)hint.textContent=value}
-  const defaultCaption=()=>caption(text('Trascina per ruotare. Scegli un angolo per vedere il movimento.','Drag to rotate. Select an angle to see the wedges move.'))
+  const defaultCaption=()=>caption(screenId===THERMOSTAT?
+    text('Demo · Impostati ','Demo · Set to ')+degrees(target,text,' °C')+' · '+text('Tocca − o + sul display.','Tap − or + on the display.'):
+    text('Trascina per ruotare. Scegli un angolo per vedere il movimento.','Drag to rotate. Select an angle to see the wedges move.'))
   function focus(id){return new T.Vector3([80,58,33][id],[79,92,98][id],0)}
   function distance(r){return r*Math.max(1,1.055/camera.aspect)}
   function preset(name='home'){
@@ -388,15 +527,14 @@ export async function createStudio({viewer,viewport,draw,text,press,onLost}){
     onLost()
   })
   viewport.replaceChildren(canvas)
-  function open(colors,id,play,off){
+  function open(colors,id,play,mode){
     stop()
     position=play?(id===0?1:0):id
     resize()
     paint(colors)
-    screenMode(off?2:0)
+    screenMode(mode==='thermostat'?THERMOSTAT:mode==='violin'?1:mode==='off'?2:0)
     selectPose(position)
     preset()
-    defaultCaption()
     if(play)animate(id)
   }
   return {open,paint,stop}

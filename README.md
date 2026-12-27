@@ -14,6 +14,8 @@ P12 is a desktop enclosure for a Pico-ITX board. The two rear corners of the cub
 
 [Open the 3D viewer](https://frhack.github.io/P12/?lang=en&view=3d) and drag to rotate. Select another angle to see the wedges change position. You can pause and scrub through the sequence. The animation shows how the parts move. The locking mechanism is still under development.
 
+The [thermostat demo](https://frhack.github.io/P12/?lang=en&view=3d&screen=thermostat) matches the colours of the case and wedges. Tap − or + on the display or press Page Down or Page Up to adjust the setting in half-degree steps.
+
 [![P12 on a desk at 15°](assets/room-15.webp)](https://frhack.github.io/P12/?lang=en#rooms)
 
 [See the Segnale finish on a shelf, a desk and a coffee table](https://frhack.github.io/P12/?lang=en#rooms).
