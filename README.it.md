@@ -16,9 +16,9 @@ P12 è un case da scrivania per una scheda Pico-ITX. I due angoli posteriori del
 
 Il [termostato simulato](https://frhack.github.io/P12/?view=3d&screen=thermostat) riprende i colori della scocca e dei cunei. Tocca − o + sul display oppure usa Pagina giù e Pagina su per regolare la temperatura di mezzo grado alla volta.
 
-[![P12 a 15° sulla scrivania](assets/room-15.webp)](https://frhack.github.io/P12/#rooms)
+[![P12 a 15° sulla scrivania](assets/room-15.webp)](https://frhack.github.io/P12/?room=15#rooms)
 
-[Mensola, scrivania e tavolino](https://frhack.github.io/P12/#rooms) mostrano la finitura Segnale alle tre inclinazioni.
+Confronta le nove finiture su [mensola](https://frhack.github.io/P12/#rooms), [scrivania](https://frhack.github.io/P12/?color=aurora&room=15#rooms) e [tavolino](https://frhack.github.io/P12/?color=laguna&room=30#rooms). Il colore scelto resta lo stesso nella pagina e nel modello 3D.
 
 ## Dentro il cubo
 

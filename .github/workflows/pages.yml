@@ -29,9 +29,12 @@ jobs:
           set -eu
           for color in segnale aurora laguna luna iride vespro zolfo grafite originale
           do
+            prefix="$color-"
+            if [ "$color" = segnale ]; then prefix=""; fi
             for angle in 0 15 30
             do
               test -s "assets/$color-$angle.webp"
+              test -s "assets/${prefix}room-$angle.webp"
             done
           done
           mkdir -p _site/assets

@@ -59,13 +59,20 @@ function draw(canvas,angle){
   }
   ctx.restore()
 }
-const front=$('#front'), art=$('#art'), palette=$('#palette')
+const front=$('#front'), art=$('#art'), rooms=all('[data-room]')
+const params=new URLSearchParams(location.search)
+let roomIndex=Math.max(0,rooms.findIndex(el=>el.dataset.room===params.get('room')))
 function src(i,d){return 'assets/'+colors[i][0].toLowerCase()+'-'+d+'.webp'}
 function label(i){return i===8?text('Originale','Original'):colors[i][0]}
 function syncLabels(){
   $('#name').textContent=label(finish)
   front.alt='P12 '+label(finish)+' · '+tilt+'°'
-  all('.swatch').forEach((el,i)=>{el.title=label(i);el.setAttribute('aria-label',label(i))})
+  all('[data-finish]').forEach(el=>{
+    const i=Number(el.dataset.finish)
+    el.title=label(i)
+    el.setAttribute('aria-label',label(i))
+    press(el,i===finish)
+  })
   all('.angle-view').forEach(el=>{
     el.setAttribute('aria-label',text('Ingrandisci','Enlarge')+' '+label(finish)+' · '+el.dataset.deg+'°')
     el.querySelector('img').alt='P12 '+label(finish)+' · '+el.dataset.deg+'°'
@@ -87,22 +94,24 @@ async function select(i,deg){
   draw(art,deg)
   syncLabels()
   updateAddress()
-  all('.swatch').forEach((el,j)=>press(el,j===i))
   all('[data-angle]').forEach(el=>press(el,Number(el.dataset.angle)===deg))
   if(changed){
+    setRoom(roomIndex)
     all('.angle-view').forEach(el=>{el.querySelector('img').src=src(i,el.dataset.deg)})
     $('.trio').style.setProperty('--a','#'+colors[i][2])
     $('.trio').style.setProperty('--b','#'+(colors[i][3]||colors[i][2]))
   }
 }
 colors.forEach(([name,body,a,b=a],i)=>{
-  const el=document.createElement('button')
-  el.className='swatch'
-  el.innerHTML='<i></i>'
-  el.style.setProperty('--c','linear-gradient(145deg,#'+b+' 0 25%,#'+body+' 26% 73%,#'+a+' 74%)')
-  press(el,i===0)
-  el.onclick=()=>select(i,tilt)
-  palette.append(el)
+  for(const [container,style] of [['#palette','swatch'],['#room-colors','room-swatch']]){
+    const el=document.createElement('button')
+    el.className=style
+    el.dataset.finish=i
+    el.innerHTML='<i></i>'
+    el.style.setProperty('--c','linear-gradient(145deg,#'+b+' 0 25%,#'+body+' 26% 73%,#'+a+' 74%)')
+    el.onclick=()=>select(i,tilt)
+    $(container).append(el)
+  }
 })
 draw(art,0)
 all('[data-angle]').forEach(el=>el.onclick=()=>select(finish,Number(el.dataset.angle)))
@@ -205,7 +214,7 @@ function updateAddress(closingViewer=false){
     if(!closingViewer)return
     url.searchParams.delete('view')
   }
-  const options={lang:lang==='it'?null:'en',color:finish?colors[finish][0].toLowerCase():null,angle:tilt||null,screen:art.hidden?'off':null}
+  const options={lang:lang==='it'?null:'en',color:finish?colors[finish][0].toLowerCase():null,angle:tilt||null,screen:art.hidden?'off':null,room:roomIndex?rooms[roomIndex].dataset.room:null}
   for(const [key,value] of Object.entries(options)){
     if(value===null)url.searchParams.delete(key)
     else url.searchParams.set(key,value)
@@ -213,35 +222,39 @@ function updateAddress(closingViewer=false){
   history.replaceState(null,'',url)
 }
 for (const code of ['it','en']) $('#'+code).onclick=()=>{changeLanguage(code);updateAddress()}
-const params=new URLSearchParams(location.search)
 changeLanguage(params.get('lang')==='en'?'en':'it')
 const startFinish=colors.findIndex(([id])=>id.toLowerCase()===params.get('color'))
 const startAngle=Number(params.get('angle'))
 if(params.get('screen')==='off')$('#toggle').click()
 if(startFinish>=0||[15,30].includes(startAngle))select(Math.max(startFinish,0),[15,30].includes(startAngle)?startAngle:0)
 
-// Registered views of the Segnale enclosure in the original room studies.
-const rooms=all('[data-room]')
-let roomIndex=0, roomRequest=0
+// Keep the original Segnale URLs. Other finishes use the same three camera angles.
 function roomCaption(){
   const item=rooms[roomIndex]
-  const title=item.querySelector('span').textContent+' · '+item.dataset.room+'°'
+  const place=item.querySelector('span').textContent+' · '+item.dataset.room+'°'
+  const title=place+' · '+label(finish)
   $('.room-caption').textContent=title
-  $('#scene-photo').alt='P12 Segnale · '+title
+  $('#scene-photo').alt='P12 '+label(finish)+' · '+place
   return title
 }
-async function setRoom(index){
+function setRoom(index){
   const n=(index+rooms.length)%rooms.length
-  const request=++roomRequest
-  const photo=new Image()
-  photo.src='assets/room-'+rooms[n].dataset.room+'.webp'
-  try{await photo.decode()}catch{return}
-  if(request!==roomRequest)return
+  const changed=roomIndex!==n
   roomIndex=n
-  $('#scene-photo').src=photo.src
+  const prefix=finish?colors[finish][0].toLowerCase()+'-':''
+  const photo=$('#scene-photo')
+  const path='assets/'+prefix+'room-'+rooms[n].dataset.room+'.webp'
+  if(photo.getAttribute('src')!==path)photo.src=path
   rooms.forEach((button,j)=>press(button,j===n))
-  roomCaption()
-  if(light.open&&light.classList.contains('environment'))enlargeRoom()
+  const title=roomCaption()
+  if(light.open&&light.classList.contains('environment')){
+    const zoom=light.querySelector('.enlarged img')
+    zoom.src=photo.src
+    zoom.alt=photo.alt
+    light.querySelector('p').textContent=title
+    light.setAttribute('aria-label',title)
+  }
+  if(changed)updateAddress()
 }
 function enlargeRoom(){
   const photo=$('#scene-photo').cloneNode()
@@ -261,7 +274,11 @@ function swipe(node){
   node.addEventListener('touchend',e=>{
     if(!start||node===light&&!light.classList.contains('environment'))return
     const dx=e.changedTouches[0].clientX-start.clientX, dy=e.changedTouches[0].clientY-start.clientY
-    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){
+    // A fast swipe can suppress the next synthetic click on mobile.
+    if(node===light&&e.target.closest('.close')&&Math.hypot(dx,dy)<10){
+      if(e.cancelable)e.preventDefault()
+      light.close()
+    }else if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){
       if(e.cancelable)e.preventDefault()
       setRoom(roomIndex-Math.sign(dx))
     }
@@ -273,7 +290,7 @@ function swipe(node){
   })
 }
 swipe($('#rooms'));swipe(light)
-roomCaption()
+setRoom(roomIndex)
 for (const code of ['it','en']) $('#'+code).addEventListener('click',roomCaption)
 
 // Only load WebGL on demand. The studio renders also serve as the fallback.
@@ -292,8 +309,9 @@ function colorInStudio(i){
 }
 all('.swatch').forEach((swatch,i)=>{
   const el=swatch.cloneNode(true)
+  delete el.dataset.finish
   el.className='vswatch'
-  el.onclick=()=>colorInStudio(i)
+  el.onclick=()=>{colorInStudio(i);select(i,tilt)}
   $('#vcolors').append(el)
 })
 function fallback(){

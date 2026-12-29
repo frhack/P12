@@ -16,9 +16,9 @@ P12 is a desktop enclosure for a Pico-ITX board. The two rear corners of the cub
 
 The [thermostat demo](https://frhack.github.io/P12/?lang=en&view=3d&screen=thermostat) matches the colours of the case and wedges. Tap − or + on the display or press Page Down or Page Up to adjust the setting in half-degree steps.
 
-[![P12 on a desk at 15°](assets/room-15.webp)](https://frhack.github.io/P12/?lang=en#rooms)
+[![P12 on a desk at 15°](assets/room-15.webp)](https://frhack.github.io/P12/?lang=en&room=15#rooms)
 
-[See the Segnale finish on a shelf, a desk and a coffee table](https://frhack.github.io/P12/?lang=en#rooms).
+Compare all nine finishes on a [shelf](https://frhack.github.io/P12/?lang=en#rooms), a [desk](https://frhack.github.io/P12/?lang=en&color=aurora&room=15#rooms) and a [coffee table](https://frhack.github.io/P12/?lang=en&color=laguna&room=30#rooms). The page and the 3D viewer share your selection.
 
 ## Inside the case
 
